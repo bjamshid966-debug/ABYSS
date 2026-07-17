@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABYSS — Okean tubiga sayohat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root{
+  --z0-bg: #bfe8ea;
+  --z0-bg2: #7fd0d6;
+  --z1-bg: #0f5c73;
+  --z1-bg2: #0a3d52;
+  --z2-bg: #062338;
+  --z2-bg2: #041627;
+  --z3-bg: #020d18;
+  --z3-bg2: #01080f;
+  --z4-bg: #00040a;
+  --z4-bg2: #000205;
+  --glow: #4dffd6;
+  --glow-warm: #ff7a45;
+  --ink-light: #eafdfb;
+  --ink-dim: #9fc9c6;
+  --line: rgba(255,255,255,0.12);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background: var(--z2-bg);
+  color: var(--ink-light);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x:hidden;
+}
+
+::selection{ background: var(--glow); color:#001a15; }
+
+h1,h2,h3{
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mono{
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ---------- Depth Gauge (signature element) ---------- */
+#gauge{
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64px;
+  height: 62vh;
+  z-index: 500;
+  display:flex;
+  flex-direction: column;
+  align-items:center;
+  pointer-events:none;
+}
+#gauge .track{
+  position:relative;
+  width:2px;
+  height:100%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.35), rgba(255,255,255,0.08));
+}
+#gauge .marker{
+  position:absolute;
+  left:50%;
+  top:0;
+  transform: translate(-50%,-50%);
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background: var(--glow);
+  box-shadow: 0 0 12px 3px var(--glow), 0 0 30px 8px rgba(77,255,214,0.35);
+  transition: top 0.08s linear;
+}
+#gauge .readout{
+  margin-top:14px;
+  text-align:center;
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height:1.5;
+}
+#gauge .readout .m{
+  display:block;
+  font-size: 15px;
+  color: var(--glow);
+  letter-spacing: 0.02em;
+}
+@media (max-width: 720px){
+  #gauge{ right:8px; width:44px; height:50vh; }
+  #gauge .readout{ font-size:9px; }
+  #gauge .readout .m{ font-size:12px; }
+}
+
+/* ---------- Hero ---------- */
+.hero{
+  min-height: 100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:relative;
+  background: radial-gradient(ellipse at 50% 20%, var(--z0-bg2), var(--z0-bg) 60%);
+  overflow:hidden;
+  padding: 40px 24px;
+}
+.hero::after{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--z1-bg2));
+  pointer-events:none;
+}
+.hero .eyebrow{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #06465c;
+  margin-bottom: 22px;
+}
+.hero h1{
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  color: #032a37;
+  line-height: 0.95;
+}
+.hero h1 em{
+  font-style: normal;
+  color: #ffffff;
+  -webkit-text-stroke: 1.5px #032a37;
+}
+.hero p{
+  margin-top: 26px;
+  max-width: 560px;
+  font-size: 17px;
+  color: #0a4657;
+  line-height:1.6;
+}
+.hero .scrolldown{
+  margin-top: 56px;
+  font-family:'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #06465c;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  animation: bob 2.2s ease-in-out infinite;
+}
+@keyframes bob{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(10px); }
+}
+
+/* floating particles for hero (sunlight rays) */
+.rays{
+  position:absolute; inset:0;
+  background:
+    linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.25) 22%, transparent 24%),
+    linear-gradient(105deg, transparent 45%, rgba(255,255,255,0.18) 47%, transparent 50%),
+    linear-gradient(95deg, transparent 68%, rgba(255,255,255,0.2) 70%, transparent 73%);
+  opacity:0.7;
+}
+
+/* ---------- Zones ---------- */
+.zone{
+  position:relative;
+  padding: 140px 24px 100px;
+  min-height: 100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.zone-inner{
+  max-width: 900px;
+  width:100%;
+}
+.zone-0{ background: linear-gradient(to bottom, var(--z1-bg2), var(--z1-bg) 15%, var(--z1-bg2)); }
+.zone-1{ background: linear-gradient(to bottom, var(--z1-bg2), var(--z2-bg2)); }
+.zone-2{ background: linear-gradient(to bottom, var(--z2-bg2), var(--z3-bg)); }
+.zone-3{ background: linear-gradient(to bottom, var(--z3-bg), var(--z4-bg)); }
+.zone-4{ background: linear-gradient(to bottom, var(--z4-bg), #000000); }
+
+.zone-header{
+  display:flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.zone-num{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--glow);
+  border: 1px solid rgba(77,255,214,0.4);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.zone-depth{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-dim);
+  letter-spacing: 0.05em;
+}
+.zone h2{
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  margin: 8px 0 18px;
+  color: var(--ink-light);
+}
+.zone-desc{
+  max-width: 620px;
+  color: var(--ink-dim);
+  font-size: 16px;
+  line-height: 1.75;
+  margin-bottom: 52px;
+}
+
+/* creature cards */
+.creatures{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.creature{
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  background: rgba(255,255,255,0.02);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s ease;
+}
+.creature.visible{
+  opacity: 1;
+  transform: translateY(0);
+}
+.creature:hover{
+  border-color: rgba(77,255,214,0.5);
+}
+.creature .glyph{
+  font-size: 34px;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 0 8px currentColor);
+  display:inline-block;
+}
+.creature h3{
+  font-size: 19px;
+  color: var(--ink-light);
+  margin-bottom: 8px;
+}
+.creature .depth-tag{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--glow);
+  display:block;
+  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+}
+.creature p{
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+
+/* bioluminescent particles for deeper zones */
+.particles{
+  position:absolute; inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.particles span{
+  position:absolute;
+  width: 3px; height:3px;
+  border-radius:50%;
+  background: var(--glow);
+  box-shadow: 0 0 6px 2px var(--glow);
+  opacity: 0.6;
+  animation: drift linear infinite;
+}
+@keyframes drift{
+  from{ transform: translateY(0) translateX(0); opacity:0; }
+  10%{ opacity:0.7; }
+  90%{ opacity:0.5; }
+  to{ transform: translateY(-120vh) translateX(20px); opacity:0; }
+}
+
+/* hadal zone special: pressure lines */
+.zone-4 .zone-desc{ color: #7f9aa8; }
+.hadal-note{
+  margin-top: 60px;
+  padding-top: 40px;
+  border-top: 1px dashed var(--line);
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--glow-warm);
+  line-height:1.9;
+  max-width: 560px;
+}
+
+/* ---------- Footer ---------- */
+footer{
+  background: #000000;
+  padding: 90px 24px 50px;
+  text-align:center;
+  position:relative;
+}
+footer h2{
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--ink-light);
+  margin-bottom: 18px;
+}
+footer p{
+  color: var(--ink-dim);
+  max-width: 480px;
+  margin: 0 auto 32px;
+  font-size: 15px;
+  line-height:1.7;
+}
+footer .stats{
+  display:flex;
+  justify-content:center;
+  gap: 48px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+footer .stat .n{
+  font-family:'JetBrains Mono', monospace;
+  font-size: 28px;
+  color: var(--glow);
+  display:block;
+}
+footer .stat .l{
+  font-size: 12px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 6px;
+}
+footer .credit{
+  margin-top: 60px;
+  font-size: 12px;
+  color: #3a4b52;
+  font-family:'JetBrains Mono', monospace;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation: none !important; transition: none !important; }
+  html{ scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<div id="gauge">
+  <div class="track">
+    <div class="marker" id="marker"></div>
+  </div>
+  <div class="readout">
+    <span class="m mono" id="depthReadout">0 m</span>
+    <span id="zoneReadout">Yorug'lik zonasi</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="rays"></div>
+  <div class="eyebrow">Chuqurlik ekspeditsiyasi &middot; 0 — 11,034 metr</div>
+  <h1>ABYSS<br><em>Nur yetmaydigan dunyo</em></h1>
+  <p>Okean sathidan tubsiz Mariana botig'igacha — har bir zonada boshqa qonunlar hukm suradi. Bosim ortadi, yorug'lik yo'qoladi, hayot esa g'alati shakllar oladi. Pastga qarab suzing.</p>
+  <div class="scrolldown">
+    <span>PASTGA SURING</span>
+    <span>↓</span>
+  </div>
+</section>
+
+<!-- ZONE 0: Sunlight -->
+<section class="zone zone-0" data-depth-start="0" data-depth-end="200" data-zone-name="Yorug'lik zonasi">
+  <div class="zone-inner">
+    <div class="zone-header">
+      <span class="zone-num">ZONA 01</span>
+      <span class="zone-depth mono">0 – 200 m &middot; EPIPELAGIK</span>
+    </div>
+    <h2>Yorug'lik zonasi</h2>
+    <p class="zone-desc">Quyosh nuri yetib boradigan yagona qatlam. Fotosintez shu yerda sodir bo'ladi — okeandagi deyarli barcha hayotning energiya manbai. Lekin shu yerda ham xavf kam emas.</p>
+    <div class="creatures">
+      <div class="creature"><span class="glyph">🐬</span><span class="depth-tag">0–150 m</span><h3>Delfin</h3><p>Ekolokatsiya yordamida ovqat qidiradi va daqiqasiga 8 marta nafas oladi.</p></div>
+      <div class="creature"><span class="glyph">🦈</span><span class="depth-tag">0–200 m</span><h3>Oq akula</h3><p>Sovuq qonli baliq emas — tanasi atrof-muhitdan issiqroq bo'lishi mumkin.</p></div>
+      <div class="creature"><span class="glyph">🪼</span><span class="depth-tag">0–200 m</span><h3>Meduza</h3><p>Miyasiz, yuragi yo'q, ammo 500 million yildan beri omon qolmoqda.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE 1: Twilight -->
+<section class="zone zone-1" data-depth-start="200" data-depth-end="1000" data-zone-name="Alacaqorong'u zonasi">
+  <div class="particles" id="p1"></div>
+  <div class="zone-inner">
+    <div class="zone-header">
+      <span class="zone-num">ZONA 02</span>
+      <span class="zone-depth mono">200 – 1,000 m &middot; MEZOPELAGIK</span>
+    </div>
+    <h2>Alacaqorong'u zonasi</h2>
+    <p class="zone-desc">Yorug'lik shu yerda deyarli tugaydi — atigi 1% quyosh nuri yetib keladi. Ko'plab jonzotlar o'zlari yorug'lik chiqara boshlaydi: bu biolyuminessensiya deyiladi.</p>
+    <div class="creatures">
+      <div class="creature"><span class="glyph">🐙</span><span class="depth-tag">300–1000 m</span><h3>Vampir kalmar</h3><p>"Do'zaxdan kelgan vampir kalmar" nomiga ega, aslida zararsiz — planktonlar bilan oziqlanadi.</p></div>
+      <div class="creature"><span class="glyph">🐡</span><span class="depth-tag">200–1000 m</span><h3>Chiroqli baliq</h3><p>Okeandagi eng ko'p sonli umurtqali jonzot — biomassasi barcha baliqlarnikidan ortiq.</p></div>
+      <div class="creature"><span class="glyph">🦑</span><span class="depth-tag">400–800 m</span><h3>Gigant kalmar</h3><p>Ko'zi futbol to'pi kattaligida — hayvonlar olamidagi eng katta ko'z.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE 2: Midnight -->
+<section class="zone zone-2" data-depth-start="1000" data-depth-end="4000" data-zone-name="Tungi zona">
+  <div class="particles" id="p2"></div>
+  <div class="zone-inner">
+    <div class="zone-header">
+      <span class="zone-num">ZONA 03</span>
+      <span class="zone-depth mono">1,000 – 4,000 m &middot; BATIPELAGIK</span>
+    </div>
+    <h2>Tungi zona</h2>
+    <p class="zone-desc">Mutlaq zulmat. Quyosh nuri butunlay yo'q — bu yerdagi yagona yorug'lik jonzotlarning o'z tanasidan chiqadi. Bosim sirtdagidan 100 baravar yuqori.</p>
+    <div class="creatures">
+      <div class="creature"><span class="glyph">🎣</span><span class="depth-tag">1000–4000 m</span><h3>Qorin-baliq (anglerfish)</h3><p>Peshonasidagi yorug'lik "qarmoq" bilan o'ljasini o'ziga jalb qiladi.</p></div>
+      <div class="creature"><span class="glyph">🐍</span><span class="depth-tag">500–3000 m</span><h3>Yutqinch ilonbaliq</h3><p>Og'zi o'z tanasidan kattaroq o'ljani yutish uchun moslashgan.</p></div>
+      <div class="creature"><span class="glyph">🦐</span><span class="depth-tag">1000–2000 m</span><h3>Olov qisqichbaqa</h3><p>Xavf sezganda yorug'lik chiqaruvchi suyuqlik purkab, dushmanini ko'r qiladi.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE 3: Abyssal -->
+<section class="zone zone-3" data-depth-start="4000" data-depth-end="6000" data-zone-name="Tubsiz zona">
+  <div class="particles" id="p3"></div>
+  <div class="zone-inner">
+    <div class="zone-header">
+      <span class="zone-num">ZONA 04</span>
+      <span class="zone-depth mono">4,000 – 6,000 m &middot; ABISSOPELAGIK</span>
+    </div>
+    <h2>Tubsiz zona</h2>
+    <p class="zone-desc">Lotincha "abyssus" — "tubi yo'q" degan ma'noni anglatadi. Harorat 0–3°C atrofida, bosim esa har kvadrat santimetrga bir tonnaga yaqin. Bu yerda hayot juda sekin kechadi.</p>
+    <div class="creatures">
+      <div class="creature"><span class="glyph">🦑</span><span class="depth-tag">4000–6000 m</span><h3>Dumbo sakkizoyoq</h3><p>Quloqqa o'xshash suzgichlari bilan suzadi — eng chuqurda yashovchi sakkizoyoq turi.</p></div>
+      <div class="creature"><span class="glyph">🦐</span><span class="depth-tag">2000–5000 m</span><h3>Gigant izopod</h3><p>Oddiy suv qisqichbaqasining devkor qarindoshi — 50 sm gacha o'sadi.</p></div>
+      <div class="creature"><span class="glyph">🐟</span><span class="depth-tag">4000–8000 m</span><h3>Tubsiz baliq</h3><p>Tanasida suzuvchi pufak yo'q — bosim uni kompress qilib qo'yardi.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE 4: Hadal -->
+<section class="zone zone-4" data-depth-start="6000" data-depth-end="11034" data-zone-name="Handok zonasi">
+  <div class="particles" id="p4"></div>
+  <div class="zone-inner">
+    <div class="zone-header">
+      <span class="zone-num">ZONA 05</span>
+      <span class="zone-depth mono">6,000 – 11,034 m &middot; HADAL</span>
+    </div>
+    <h2>Handok zonasi</h2>
+    <p class="zone-desc">Nomi yunon xudosi Hadesdan olingan. Bu — sayyoramizning eng chuqur va eng kam o'rganilgan burchagi. Mariana botig'ining tubi Everestni cho'ktirib yuborsa ham, tepasida hali 2 km suv qoladi.</p>
+    <div class="creatures">
+      <div class="creature"><span class="glyph">🐌</span><span class="depth-tag">6000–8000 m</span><h3>Handok gollum</h3><p>Chig'anog'i temir-marganets qatlami bilan qoplangan — kislotali muhitdan himoya.</p></div>
+      <div class="creature"><span class="glyph">🦠</span><span class="depth-tag">10,000+ m</span><h3>Mikrob hasirlari</h3><p>Yorug'liksiz, kimyoviy energiya bilan yashovchi eng qadimiy hayot shakllaridan.</p></div>
+    </div>
+    <div class="hadal-note">
+      &gt; 11,034 m — Mariana botig'i, Challenger chuqurligi<br>
+      &gt; Insonlar bu chuqurlikka atigi 3 marta tushishgan<br>
+      &gt; Oyga tushgan odamlar sonidan kamroq
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h2>Hali o'rganilmagan dunyo</h2>
+  <p>Okean tubining 80% dan ortig'i hali xaritaga tushirilmagan. Biz Oy yuzasini okean tubidan yaxshiroq bilamiz.</p>
+  <div class="stats">
+    <div class="stat"><span class="n mono">11,034</span><span class="l">metr chuqurlik</span></div>
+    <div class="stat"><span class="n mono">80%</span><span class="l">o'rganilmagan</span></div>
+    <div class="stat"><span class="n mono">1,100+</span><span class="l">atm bosim tubda</span></div>
+  </div>
+  <div class="credit">ABYSS &middot; chuqurlik ekspeditsiyasi</div>
+</footer>
+
+<script>
+// Depth gauge tracking
+const marker = document.getElementById('marker');
+const depthReadout = document.getElementById('depthReadout');
+const zoneReadout = document.getElementById('zoneReadout');
+const track = document.querySelector('#gauge .track');
+const zones = Array.from(document.querySelectorAll('.zone'));
+const maxDepth = 11034;
+
+function updateGauge(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+
+  const trackHeight = track.offsetHeight;
+  marker.style.top = (progress * trackHeight) + 'px';
+
+  const depth = Math.round(progress * maxDepth);
+  depthReadout.textContent = depth.toLocaleString('en-US') + ' m';
+
+  // determine current zone by viewport center
+  const centerY = window.innerHeight * 0.5;
+  let currentZoneName = zones[0].dataset.zoneName;
+  for(const z of zones){
+    const rect = z.getBoundingClientRect();
+    if(rect.top <= centerY && rect.bottom >= centerY){
+      currentZoneName = z.dataset.zoneName;
+      break;
+    }
+  }
+  zoneReadout.textContent = currentZoneName;
+}
+
+window.addEventListener('scroll', updateGauge, { passive:true });
+window.addEventListener('resize', updateGauge);
+updateGauge();
+
+// Creature reveal on scroll
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach((entry, i)=>{
+    if(entry.isIntersecting){
+      setTimeout(()=> entry.target.classList.add('visible'), i * 70);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.creature').forEach(el => observer.observe(el));
+
+// Bioluminescent particles
+function spawnParticles(containerId, count){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('span');
+    const left = Math.random()*100;
+    const duration = 8 + Math.random()*10;
+    const delay = Math.random()*10;
+    const bottom = Math.random()*20;
+    p.style.left = left + '%';
+    p.style.bottom = bottom + '%';
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = delay + 's';
+    container.appendChild(p);
+  }
+}
+spawnParticles('p1', 14);
+spawnParticles('p2', 18);
+spawnParticles('p3', 16);
+spawnParticles('p4', 12);
+</script>
+
+</body>
+</html>
